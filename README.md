@@ -6,20 +6,27 @@ Aplikasi Full-Stack untuk klasifikasi citra MRI tumor otak ke dalam 4 kelas (**G
 
 ```
 NeurovisionAI/
-├── neurovision5_model.keras   # Model Keras (ResNet50, input 224x224x3)
+├── neurovision5_model.keras   # Model Keras (ResNet50, input 224x224x3) — letakkan secara lokal
 ├── backend/
 │   ├── main.py                # Server FastAPI (/health, /predict)
 │   ├── preprocessing.py       # Pipeline OpenCV (Crop Brain Contour + CLAHE)
-│   ├── requirements.txt       # Dependensi Python
-│   └── .venv/                 # Virtual environment Python 3.11
+│   ├── gradcam.py             # Explainability Grad-CAM (conv5_block3_out)
+│   └── requirements.txt       # Dependensi Python
 └── frontend/
+    ├── public/
+    │   ├── logo-icon.png      # Logo ikon Neurovision AI
+    │   └── logo-full.png      # Logo lengkap Neurovision AI
     ├── src/
-    │   ├── App.jsx            # Antarmuka upload, preview MRI, tombol Prediksi & hasil
-    │   ├── index.css          # Konfigurasi Tailwind CSS
+    │   ├── components/        # Header, LandingUpload, UploadPanel, ResultPanel, DiagnosticReport, GradCamViewer, ConfidenceRing, ImageLightbox
+    │   ├── App.jsx
+    │   ├── constants.js
+    │   ├── index.css          # Konfigurasi Tailwind CSS v4
     │   └── main.jsx
     ├── vite.config.js
     └── package.json
 ```
+
+> **Catatan Model:** File `neurovision5_model.keras` (~289 MB) diabaikan di `.gitignore` karena melebihi batas ukuran file GitHub (100 MB). Pastikan file model tersebut berada di root folder proyek sebelum menjalankan backend.
 
 ## Menjalankan Aplikasi
 
