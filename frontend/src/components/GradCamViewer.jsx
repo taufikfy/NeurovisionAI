@@ -45,27 +45,27 @@ export default function GradCamViewer({
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm shadow-slate-900/[0.03] overflow-hidden flex flex-col">
       {/* Studio Header */}
-      <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
             <Flame className="w-4 h-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-bold text-sm text-slate-900 leading-tight">
               Studio Visualisasi MRI &amp; Grad-CAM
             </h3>
-            <p className="text-[11px] text-slate-500 font-mono">
+            <p className="text-[11px] text-slate-500 font-mono truncate">
               OpenCV Crop + CLAHE • Layer {result.gradcam_layer || 'conv5_block3_out'}
             </p>
           </div>
         </div>
 
         {/* 3-Mode Segmented Control */}
-        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs">
+        <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs">
           <button
             type="button"
             onClick={() => setViewMode('triple')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
               viewMode === 'triple'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-800'
@@ -77,7 +77,7 @@ export default function GradCamViewer({
           <button
             type="button"
             onClick={() => setViewMode('split')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
               viewMode === 'split'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-800'
@@ -89,7 +89,7 @@ export default function GradCamViewer({
           <button
             type="button"
             onClick={() => setViewMode('focus')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
               viewMode === 'focus'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-500 hover:text-slate-800'
@@ -102,9 +102,9 @@ export default function GradCamViewer({
       </div>
 
       {/* Main Dark PACS Viewport */}
-      <div className="p-4 sm:p-5 bg-[#080C15]">
+      <div className="p-3 sm:p-5 bg-[#080C15]">
         {viewMode === 'triple' && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
             {/* 1. Original MRI */}
             <div className="group relative rounded-xl bg-black/70 p-2.5 border border-slate-800/90 hover:border-slate-700 transition-colors">
               <div className="relative aspect-square flex items-center justify-center overflow-hidden rounded-lg">
@@ -180,7 +180,7 @@ export default function GradCamViewer({
             </div>
 
             {/* 3. Grad-CAM Interactive Overlay */}
-            <div className="group relative rounded-xl bg-black/70 p-2.5 border border-rose-500/50 shadow-sm shadow-rose-500/10">
+            <div className="col-span-2 sm:col-span-1 group relative rounded-xl bg-black/70 p-2.5 border border-rose-500/50 shadow-sm shadow-rose-500/10">
               <div className="relative aspect-square flex items-center justify-center overflow-hidden rounded-lg">
                 {result.gradcam_heatmap ? (
                   <>
@@ -266,10 +266,10 @@ export default function GradCamViewer({
               </div>
 
               {/* Labels */}
-              <span className="pointer-events-none absolute top-3 left-3 px-2 py-0.5 rounded bg-slate-950/80 text-cyan-300 text-[11px] font-medium border border-slate-700/70">
+              <span className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 px-1.5 sm:px-2 py-0.5 rounded bg-slate-950/80 text-cyan-300 text-[10px] sm:text-[11px] font-medium border border-slate-700/70">
                 Crop + CLAHE
               </span>
-              <span className="pointer-events-none absolute top-3 right-3 px-2 py-0.5 rounded bg-slate-950/80 text-rose-300 text-[11px] font-medium border border-rose-500/40">
+              <span className="pointer-events-none absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-1.5 sm:px-2 py-0.5 rounded bg-slate-950/80 text-rose-300 text-[10px] sm:text-[11px] font-medium border border-rose-500/40">
                 Grad-CAM ({gradcamOpacity}%)
               </span>
 
@@ -281,7 +281,7 @@ export default function GradCamViewer({
                 value={splitPos}
                 onChange={(e) => setSplitPos(Number(e.target.value))}
                 aria-label="Geser perbandingan Crop CLAHE dan Grad-CAM"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize touch-pan-y"
               />
             </div>
 
@@ -367,14 +367,14 @@ export default function GradCamViewer({
               value={gradcamOpacity}
               onChange={(e) => onChangeOpacity(Number(e.target.value))}
               aria-label="Opasitas Heatmap Grad-CAM"
-              className="gradcam-slider flex-1 min-w-[180px]"
+              className="gradcam-slider flex-1 min-w-[140px]"
             />
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="w-full sm:w-auto flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={openGradcamLightbox}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-slate-500" />
                 Perbesar
@@ -383,7 +383,7 @@ export default function GradCamViewer({
                 <a
                   href={result.gradcam_image}
                   download={downloadFileName}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1221] hover:bg-slate-800 text-xs font-semibold text-white transition-colors"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1221] hover:bg-slate-800 text-xs font-semibold text-white transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Unduh PNG

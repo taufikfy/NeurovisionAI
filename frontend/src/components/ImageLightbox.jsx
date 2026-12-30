@@ -20,18 +20,18 @@ export default function ImageLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-up"
+      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-up"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={lightbox.title}
     >
       <div
-        className="relative w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
-        <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h4 className="text-sm font-semibold text-white truncate">
               {lightbox.title}
@@ -65,7 +65,7 @@ export default function ImageLightbox({
         </div>
 
         {/* Image Stage */}
-        <div className="relative bg-black flex items-center justify-center p-4 min-h-[300px] max-h-[70vh]">
+        <div className="relative bg-black flex items-center justify-center p-3 sm:p-4 min-h-[220px] sm:min-h-[300px] max-h-[65dvh] sm:max-h-[70vh]">
           {lightbox.overlaySrc ? (
             <div className="relative w-full max-w-[460px] aspect-square flex items-center justify-center">
               <img
@@ -91,7 +91,7 @@ export default function ImageLightbox({
 
         {/* Opacity control inside lightbox when viewing Grad-CAM */}
         {lightbox.overlaySrc && (
-          <div className="px-5 py-3.5 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-5 py-3.5 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-300">
               <Eye className="w-3.5 h-3.5 text-indigo-400" />
               <span>Opasitas Heatmap:</span>

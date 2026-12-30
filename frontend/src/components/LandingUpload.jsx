@@ -47,7 +47,7 @@ export default function LandingUpload({
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
           onDrop={onDrop}
-          className={`group relative flex flex-col items-center justify-center text-center rounded-2xl border-2 border-dashed px-6 py-10 sm:py-14 transition-all cursor-pointer ${
+          className={`group relative flex flex-col items-center justify-center text-center rounded-2xl border-2 border-dashed px-4 py-8 sm:px-6 sm:py-14 transition-all cursor-pointer ${
             isDragging
               ? 'border-[#2563EB] bg-blue-50/70 scale-[0.995]'
               : 'border-slate-300/90 bg-gradient-to-b from-slate-50/70 to-white hover:border-[#2563EB]/70 hover:bg-blue-50/25'
@@ -93,7 +93,7 @@ export default function LandingUpload({
               <Sparkles className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
               <span>Tidak punya gambar MRI? Coba sampel asli (1 Klik):</span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
               {SAMPLE_MRIS.map((sample) => {
                 const meta = CLASS_METADATA[sample.label] || CLASS_METADATA.Glioma;
                 return (
@@ -101,7 +101,7 @@ export default function LandingUpload({
                     key={sample.id}
                     type="button"
                     onClick={() => onSelectSample(sample)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200/80 text-xs font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200/80 text-xs font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
                     {sample.label}
