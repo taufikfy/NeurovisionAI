@@ -1,6 +1,42 @@
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001'
-).replace(/\/$/, '');
+const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(RAW_API_URL);
+
+export const API_BASE_URL =
+  import.meta.env.PROD && isLocalApi ? '' : RAW_API_URL;
+
+export const USE_EXTERNAL_BACKEND = Boolean(API_BASE_URL);
+
+export const ONNX_MODEL_URL = (
+  import.meta.env.VITE_ONNX_MODEL_URL ||
+  'https://huggingface.co/taufikfy/neurovision-resnet50/resolve/main/neurovision5_int8.onnx'
+).trim();
+
+export const SAMPLE_MRIS = [
+  {
+    id: 'glioma',
+    label: 'Glioma',
+    fileName: 'sample-mri-glioma.png',
+    url: '/samples/glioma.png',
+  },
+  {
+    id: 'meningioma',
+    label: 'Meningioma',
+    fileName: 'sample-mri-meningioma.png',
+    url: '/samples/meningioma.png',
+  },
+  {
+    id: 'pituitary',
+    label: 'Pituitary',
+    fileName: 'sample-mri-pituitary.png',
+    url: '/samples/pituitary.png',
+  },
+  {
+    id: 'notumor',
+    label: 'No Tumor',
+    fileName: 'sample-mri-notumor.png',
+    url: '/samples/notumor.png',
+  },
+];
 
 export const ALL_CLASSES = ['Glioma', 'Meningioma', 'No Tumor', 'Pituitary'];
 

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, History, Trash2 } from 'lucide-react';
-import { API_BASE_URL, CLASS_METADATA } from './constants';
+import {
+  API_BASE_URL,
+  CLASS_METADATA,
+  USE_EXTERNAL_BACKEND,
+} from './constants';
+import { predictInBrowserOnnx } from './lib/onnxInference';
 import Header from './components/Header';
 import LandingUpload from './components/LandingUpload';
 import UploadPanel from './components/UploadPanel';
@@ -14,6 +19,7 @@ export default function App() {
   const [imageDims, setImageDims] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [scanStatus, setScanStatus] = useState('');
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
   const [inferenceMs, setInferenceMs] = useState(null);
@@ -22,14 +28,25 @@ export default function App() {
   const [history, setHistory] = useState([]);
   const [activeHistoryId, setActiveHistoryId] = useState(null);
   const [backendStatus, setBackendStatus] = useState({
-    checking: true,
-    online: false,
-    modelLoaded: false,
+    checking: USE_EXTERNAL_BACKEND,
+    online: !USE_EXTERNAL_BACKEND,
+    modelLoaded: !USE_EXTERNAL_BACKEND,
+    mode: USE_EXTERNAL_BACKEND ? 'api' : 'onnx',
   });
 
   const fileInputRef = useRef(null);
 
   const checkHealth = useCallback(async () => {
+    if (!USE_EXTERNAL_BACKEND) {
+      setBackendStatus({
+        checking: false,
+        online: true,
+        modelLoaded: true,
+        mode: 'onnx',
+      });
+      return;
+    }
+
     setBackendStatus((prev) => ({ ...prev, checking: true }));
     try {
       const res = await fetch(`${API_BASE_URL}/health`);
@@ -39,12 +56,14 @@ export default function App() {
         checking: false,
         online: true,
         modelLoaded: Boolean(data.model_loaded),
+        mode: 'api',
       });
     } catch {
       setBackendStatus({
         checking: false,
         online: false,
         modelLoaded: false,
+        mode: 'api',
       });
     }
   }, []);
@@ -131,67 +150,131 @@ export default function App() {
     }
   };
 
-  const handlePredict = async () => {
-    if (!selectedFile) return;
+  const runPredictionForFile = useCallback(
+    async (fileToPredict, previewForHistory, dimsForHistory) => {
+      if (!fileToPredict) return;
 
-    setIsLoading(true);
-    setError(null);
-    const startTime = performance.now();
+      setIsLoading(true);
+      setScanStatus(
+        USE_EXTERNAL_BACKEND
+          ? 'Menjalankan FastAPI + OpenCV + ResNet50...'
+          : 'Menyiapkan ResNet-50 ONNX WebAssembly...'
+      );
+      setError(null);
+      const startTime = performance.now();
 
-    try {
-      const formData = new FormData();
-      formData.append('file', selectedFile);
+      try {
+        let data;
+        if (USE_EXTERNAL_BACKEND) {
+          const formData = new FormData();
+          formData.append('file', fileToPredict);
 
-      const response = await fetch(`${API_BASE_URL}/predict`, {
-        method: 'POST',
-        body: formData,
-      });
+          const response = await fetch(`${API_BASE_URL}/predict`, {
+            method: 'POST',
+            body: formData,
+          });
 
-      const data = await response.json().catch(() => ({}));
+          data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        throw new Error(
-          data.detail || `Permintaan gagal dengan kode status ${response.status}`
-        );
+          if (!response.ok) {
+            throw new Error(
+              data.detail ||
+                `Permintaan gagal dengan kode status ${response.status}`
+            );
+          }
+        } else {
+          data = await predictInBrowserOnnx(fileToPredict, (msg) =>
+            setScanStatus(msg)
+          );
+        }
+
+        const elapsed = Math.round(performance.now() - startTime);
+        const entryId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+        setResult(data);
+        setInferenceMs(elapsed);
+        setActiveHistoryId(entryId);
+        setBackendStatus({
+          checking: false,
+          online: true,
+          modelLoaded: true,
+          mode: USE_EXTERNAL_BACKEND ? 'api' : 'onnx',
+        });
+
+        setHistory((prev) => [
+          {
+            id: entryId,
+            file: fileToPredict,
+            fileName: fileToPredict.name,
+            previewUrl: previewForHistory,
+            imageDims: dimsForHistory,
+            result: data,
+            inferenceMs: elapsed,
+            timestamp: new Date().toLocaleTimeString('id-ID', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          },
+          ...prev.slice(0, 7),
+        ]);
+      } catch (err) {
+        if (USE_EXTERNAL_BACKEND && err instanceof TypeError) {
+          setError(
+            `Tidak dapat terhubung ke server Backend (${API_BASE_URL}). Pastikan server FastAPI sedang berjalan.`
+          );
+          setBackendStatus({
+            checking: false,
+            online: false,
+            modelLoaded: false,
+            mode: 'api',
+          });
+        } else {
+          setError(err.message || 'Terjadi kesalahan saat memproses prediksi.');
+        }
+      } finally {
+        setIsLoading(false);
+        setScanStatus('');
       }
+    },
+    []
+  );
 
-      const elapsed = Math.round(performance.now() - startTime);
-      const entryId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const handlePredict = () =>
+    runPredictionForFile(selectedFile, previewUrl, imageDims);
 
-      setResult(data);
-      setInferenceMs(elapsed);
-      setActiveHistoryId(entryId);
-      setBackendStatus({ checking: false, online: true, modelLoaded: true });
+  const handleSelectSample = useCallback(
+    async (sample) => {
+      try {
+        setError(null);
+        const resp = await fetch(sample.url);
+        if (!resp.ok) throw new Error('Gagal memuat gambar sampel MRI.');
+        const blob = await resp.blob();
+        const file = new File([blob], sample.fileName, {
+          type: blob.type || 'image/png',
+        });
+        const objectUrl = URL.createObjectURL(file);
+        const dims = await new Promise((resolve) => {
+          const probe = new Image();
+          probe.onload = () =>
+            resolve({ width: probe.naturalWidth, height: probe.naturalHeight });
+          probe.onerror = () => resolve(null);
+          probe.src = objectUrl;
+        });
 
-      setHistory((prev) => [
-        {
-          id: entryId,
-          file: selectedFile,
-          fileName: selectedFile.name,
-          previewUrl,
-          imageDims,
-          result: data,
-          inferenceMs: elapsed,
-          timestamp: new Date().toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        },
-        ...prev.slice(0, 7),
-      ]);
-    } catch (err) {
-      if (err instanceof TypeError) {
-        setError(
-          `Tidak dapat terhubung ke server Backend (${API_BASE_URL}). Pastikan server FastAPI sedang berjalan.`
-        );
-        setBackendStatus({ checking: false, online: false, modelLoaded: false });
-      } else {
-        setError(err.message || 'Terjadi kesalahan saat memproses prediksi.');
+        setSelectedFile(file);
+        setPreviewUrl(objectUrl);
+        setImageDims(dims);
+        setResult(null);
+        setInferenceMs(null);
+        setActiveHistoryId(null);
+
+        await runPredictionForFile(file, objectUrl, dims);
+      } catch (err) {
+        setError(err.message || 'Gagal memuat sampel MRI.');
       }
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    [runPredictionForFile]
+  );
 
   const handleSelectHistory = (entry) => {
     setSelectedFile(entry.file);
@@ -231,6 +314,7 @@ export default function App() {
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
+            onSelectSample={handleSelectSample}
           />
         ) : showReport ? (
           /* Stage 3: Executive Post-Diagnosis Clinical Report (Zero Duplication) */
@@ -263,7 +347,7 @@ export default function App() {
 
               <span className="text-xs text-slate-500">
                 {isLoading
-                  ? 'Sedang menjalankan OpenCV, ResNet50, dan Grad-CAM...'
+                  ? scanStatus || 'Sedang menjalankan CLAHE, ResNet50, dan Grad-CAM...'
                   : 'Citra siap — klik Prediksi untuk memulai diagnosis'}
               </span>
             </div>
@@ -275,6 +359,7 @@ export default function App() {
                 imageDims={imageDims}
                 isDragging={isDragging}
                 isLoading={isLoading}
+                scanStatus={scanStatus}
                 error={error}
                 fileInputRef={fileInputRef}
                 onInputChange={handleInputChange}

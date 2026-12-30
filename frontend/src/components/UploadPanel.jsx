@@ -17,6 +17,7 @@ export default function UploadPanel({
   imageDims,
   isDragging,
   isLoading,
+  scanStatus,
   error,
   fileInputRef,
   onInputChange,
@@ -109,7 +110,7 @@ export default function UploadPanel({
                   <div className="absolute inset-x-0 bottom-4 flex justify-center">
                     <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/90 border border-cyan-500/40 text-cyan-300 text-xs font-medium backdrop-blur">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      Memindai kontur &amp; ekstraksi fitur...
+                      {scanStatus || 'Memindai kontur & ekstraksi fitur...'}
                     </span>
                   </div>
                 </div>

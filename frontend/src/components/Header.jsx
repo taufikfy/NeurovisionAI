@@ -60,13 +60,21 @@ export default function Header({ backendStatus, onCheckHealth }) {
           </span>
           <span className="hidden sm:inline">
             {backendStatus.checking
-              ? 'Memeriksa server...'
+              ? 'Memeriksa engine AI...'
               : isReady
-                ? 'Backend Aktif • Model Siap'
+                ? backendStatus.mode === 'onnx'
+                  ? 'Browser AI • ResNet50 ONNX Siap'
+                  : 'Backend Aktif • Model Siap'
                 : 'Backend Offline'}
           </span>
           <span className="sm:hidden">
-            {backendStatus.checking ? 'Cek...' : isReady ? 'Aktif' : 'Offline'}
+            {backendStatus.checking
+              ? 'Cek...'
+              : isReady
+                ? backendStatus.mode === 'onnx'
+                  ? 'AI Siap'
+                  : 'Aktif'
+                : 'Offline'}
           </span>
           <RefreshCw
             className={`w-3 h-3 opacity-60 ${

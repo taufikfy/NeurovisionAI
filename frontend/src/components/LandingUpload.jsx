@@ -6,9 +6,10 @@ import {
   Flame,
   Layers,
   ShieldCheck,
+  Sparkles,
   Upload,
 } from 'lucide-react';
-import { ALL_CLASSES, CLASS_METADATA } from '../constants';
+import { ALL_CLASSES, CLASS_METADATA, SAMPLE_MRIS } from '../constants';
 
 export default function LandingUpload({
   isDragging,
@@ -18,6 +19,7 @@ export default function LandingUpload({
   onDragOver,
   onDragLeave,
   onDrop,
+  onSelectSample,
 }) {
   return (
     <div className="max-w-4xl mx-auto w-full space-y-6 animate-fade-up">
@@ -84,6 +86,32 @@ export default function LandingUpload({
           </div>
         )}
 
+        {/* 1-Click Real MRI Samples Strip */}
+        {onSelectSample && (
+          <div className="mt-3 px-3.5 py-3 rounded-xl bg-indigo-50/60 border border-indigo-100/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-indigo-950">
+              <Sparkles className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+              <span>Tidak punya gambar MRI? Coba sampel asli (1 Klik):</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {SAMPLE_MRIS.map((sample) => {
+                const meta = CLASS_METADATA[sample.label] || CLASS_METADATA.Glioma;
+                return (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    onClick={() => onSelectSample(sample)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200/80 text-xs font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
+                    {sample.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Supported Classes Strip inside Upload Card Footer */}
         <div className="mt-3 px-3 py-2.5 rounded-xl bg-slate-50/90 border border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -106,7 +134,7 @@ export default function LandingUpload({
 
           <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            Diproses lokal di server Anda
+            100% privat — diproses langsung di browser
           </span>
         </div>
       </div>
