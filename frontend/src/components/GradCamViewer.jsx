@@ -46,12 +46,12 @@ export default function GradCamViewer({
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm shadow-slate-900/[0.03] overflow-hidden flex flex-col">
       {/* Studio Header */}
       <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
             <Flame className="w-4 h-4" />
           </div>
-          <div className="min-w-0">
-            <h3 className="font-bold text-sm text-slate-900 leading-tight">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-bold text-sm text-slate-900 leading-tight truncate">
               Studio Visualisasi MRI &amp; Grad-CAM
             </h3>
             <p className="text-[11px] text-slate-500 font-mono truncate">
@@ -130,12 +130,12 @@ export default function GradCamViewer({
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="mt-2.5 flex items-center justify-between px-1">
-                <span className="text-xs text-slate-200 font-medium">
+              <div className="mt-2.5 flex items-center justify-between gap-1.5 px-1">
+                <span className="text-[11px] sm:text-xs text-slate-200 font-medium whitespace-nowrap truncate">
                   1. Citra Asli
                 </span>
                 {result.original_size && (
-                  <span className="text-[10px] font-mono text-slate-500">
+                  <span className="text-[10px] font-mono text-slate-500 shrink-0">
                     {result.original_size[0]}×{result.original_size[1]}
                   </span>
                 )}
@@ -169,11 +169,11 @@ export default function GradCamViewer({
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="mt-2.5 flex items-center justify-between px-1">
-                <span className="text-xs text-cyan-300 font-medium">
+              <div className="mt-2.5 flex items-center justify-between gap-1.5 px-1">
+                <span className="text-[11px] sm:text-xs text-cyan-300 font-medium whitespace-nowrap truncate">
                   2. Crop + CLAHE
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">
+                <span className="text-[10px] font-mono text-slate-500 shrink-0">
                   224×224
                 </span>
               </div>
